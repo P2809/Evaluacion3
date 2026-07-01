@@ -1,164 +1,340 @@
-const conexion = require("../database/conexion");
+// ==================================
+// CONTROLADOR DE PELICULAS
+// ==================================
+
+const db = require("../database/conexion");
 
 
-const obtenerPeliculas = (req, res) => {
 
-    const sql = "SELECT * FROM peliculas ORDER BY id DESC";
+// ==================================
+// LISTAR
+// ==================================
 
-    conexion.query(sql, (error, resultados) => {
-
-        if (error) {
-            return res.status(500).json({
-                mensaje: "Error al obtener las películas",
-                error
-            });
-        }
-
-        res.json(resultados);
-
-    });
-
-};
+exports.listar = (req,res)=>{
 
 
-const obtenerPelicula = (req, res) => {
-
-    const id = req.params.id;
-
-    const sql = "SELECT * FROM peliculas WHERE id=?";
-
-    conexion.query(sql, [id], (error, resultado) => {
-
-        if (error) {
-            return res.status(500).json(error);
-        }
-
-        res.json(resultado);
-
-    });
-
-};
+const sql=`
+SELECT *
+FROM peliculas
+ORDER BY id DESC
+`;
 
 
-const agregarPelicula = (req, res) => {
 
-    const {
-        titulo,
-        genero,
-        director,
-        anio,
-        descripcion,
-        imagen
-    } = req.body;
+db.query(sql,(error,resultados)=>{
 
-    const sql = `
-        INSERT INTO peliculas
-        (titulo,genero,director,anio,descripcion,imagen)
-        VALUES (?,?,?,?,?,?)
-    `;
 
-    conexion.query(sql,
-        [
-            titulo,
-            genero,
-            director,
-            anio,
-            descripcion,
-            imagen
-        ],
-        (error) => {
+if(error){
 
-            if (error) {
-                return res.status(500).json(error);
-            }
+return res.status(500).json(error);
 
-            res.json({
-                mensaje: "Película agregada correctamente"
-            });
+}
 
-        });
+
+res.json(resultados);
+
+
+});
+
 
 };
 
 
 
-const actualizarPelicula = (req, res) => {
 
-    const id = req.params.id;
 
-    const {
-        titulo,
-        genero,
-        director,
-        anio,
-        descripcion,
-        imagen
-    } = req.body;
 
-    const sql = `
-        UPDATE peliculas
-        SET
-        titulo=?,
-        genero=?,
-        director=?,
-        anio=?,
-        descripcion=?,
-        imagen=?
-        WHERE id=?
-    `;
+// ==================================
+// BUSCAR
+// ==================================
 
-    conexion.query(sql,
-        [
-            titulo,
-            genero,
-            director,
-            anio,
-            descripcion,
-            imagen,
-            id
-        ],
-        (error) => {
+exports.buscar=(req,res)=>{
 
-            if (error) {
-                return res.status(500).json(error);
-            }
 
-            res.json({
-                mensaje: "Película actualizada"
-            });
+const texto=req.params.texto;
 
-        });
+
+const sql=`
+
+SELECT *
+FROM peliculas
+WHERE titulo LIKE ?
+OR genero LIKE ?
+
+`;
+
+
+
+const valor=`%${texto}%`;
+
+
+
+db.query(
+sql,
+[
+valor,
+valor
+],
+(error,resultados)=>{
+
+
+if(error){
+
+return res.status(500).json(error);
+
+}
+
+
+res.json(resultados);
+
+
+});
+
+
+};
+
+
+
+
+
+
+
+// ==================================
+// AGREGAR
+// ==================================
+
+exports.agregar=(req,res)=>{
+
+
+const {
+
+titulo,
+genero,
+anio,
+descripcion,
+imagen
+
+}=req.body;
+
+
+
+
+const sql=`
+
+INSERT INTO peliculas
+(
+titulo,
+genero,
+anio,
+descripcion,
+imagen
+)
+
+VALUES
+(?,?,?,?,?)
+
+`;
+
+
+
+db.query(
+sql,
+[
+titulo,
+genero,
+anio,
+descripcion,
+imagen
+],
+
+(error)=>{
+
+
+if(error){
+
+return res.status(500).json(error);
+
+}
+
+
+
+res.json({
+
+mensaje:"Película agregada correctamente"
+
+});
+
+
+
+});
+
+
 
 };
 
 
-const eliminarPelicula = (req, res) => {
 
-    const id = req.params.id;
 
-    conexion.query(
-        "DELETE FROM peliculas WHERE id=?",
-        [id],
-        (error) => {
 
-            if (error) {
-                return res.status(500).json(error);
-            }
 
-            res.json({
-                mensaje: "Película eliminada"
-            });
 
-        });
+
+// ==================================
+// EDITAR
+// ==================================
+
+exports.editar=(req,res)=>{
+
+
+const id=req.params.id;
+
+
+
+const {
+
+titulo,
+genero,
+anio,
+descripcion,
+imagen
+
+}=req.body;
+
+
+
+
+const sql=`
+
+UPDATE peliculas SET
+
+titulo=?,
+genero=?,
+anio=?,
+descripcion=?,
+imagen=?
+
+WHERE id=?
+
+`;
+
+
+
+
+
+db.query(
+sql,
+[
+titulo,
+genero,
+anio,
+descripcion,
+imagen,
+id
+],
+
+(error)=>{
+
+
+if(error){
+
+return res.status(500).json(error);
+
+}
+
+
+
+res.json({
+
+mensaje:"Película modificada"
+
+});
+
+
+
+});
+
 
 };
 
-module.exports = {
 
-    obtenerPeliculas,
-    obtenerPelicula,
-    agregarPelicula,
-    actualizarPelicula,
-    eliminarPelicula
+
+
+
+
+
+
+
+// ==================================
+// ELIMINAR
+// ==================================
+
+exports.eliminar=(req,res)=>{
+
+
+const id=req.params.id;
+
+
+db.query(
+
+"DELETE FROM peliculas WHERE id=?",
+
+[id],
+
+(error)=>{
+
+
+if(error){
+
+return res.status(500).json(error);
+
+}
+
+
+res.json({
+
+mensaje:"Película eliminada"
+
+});
+
+
+});
+
+
+};
+
+
+
+
+
+
+
+
+
+// ==================================
+// CONTADOR
+// ==================================
+
+exports.contador=(req,res)=>{
+
+
+db.query(
+
+"SELECT COUNT(*) AS total FROM peliculas",
+
+(error,resultado)=>{
+
+
+if(error){
+
+return res.status(500).json(error);
+
+}
+
+
+res.json(resultado[0]);
+
+
+});
+
 
 };

@@ -1,22 +1,53 @@
+// ==================================
+// RUTAS DE PELICULAS
+// ==================================
+
 const express = require("express");
 
 const router = express.Router();
 
+
+// Importar controlador
+
 const peliculasController = require("../controllers/peliculasController");
 
-// Obtener todas
-router.get("/", peliculasController.obtenerPeliculas);
 
-// Obtener una
-router.get("/:id", peliculasController.obtenerPelicula);
+router.get(
+    "/",
+    peliculasController.listar
+);
 
-// Crear
-router.post("/", peliculasController.agregarPelicula);
 
-// Editar
-router.put("/:id", peliculasController.actualizarPelicula);
 
-// Eliminar
-router.delete("/:id", peliculasController.eliminarPelicula);
+router.get(
+    "/buscar/:texto",
+    peliculasController.buscar
+);
+
+
+router.get(
+    "/contador",
+    peliculasController.contador
+);
+
+
+router.post(
+    "/",
+    peliculasController.agregar
+);
+
+
+router.put(
+    "/:id",
+    peliculasController.editar
+);
+
+
+
+router.delete(
+    "/:id",
+    peliculasController.eliminar
+);
+
 
 module.exports = router;

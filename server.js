@@ -1,30 +1,80 @@
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
+// ===============================
+// IMPORTACIONES
+// ===============================
 
-const conexion = require("./database/conexion");
-const peliculasRoutes = require("./routes/peliculas");
+const express = require("express");
+const path = require("path");
 
 const app = express();
 
-app.use(cors());
 
+// ===============================
+// CONFIGURACIONES
+// ===============================
+
+const PORT = 3000;
+
+
+// Motor de vistas
+app.set("view engine", "html");
+app.engine("html", require("ejs").renderFile);
+
+
+// Carpeta pública
+app.use(express.static(path.join(__dirname, "public")));
+
+
+// Permitir JSON
 app.use(express.json());
 
-app.use(express.urlencoded({extended:true}));
 
-app.use(express.static("public"));
+// Datos enviados desde formularios
+app.use(express.urlencoded({ extended: true }));
+
+
+// ===============================
+// RUTAS
+// ===============================
+
+const peliculasRoutes = require("./routes/peliculas");
 
 app.use("/peliculas", peliculasRoutes);
 
-app.get("/",(req,res)=>{
 
-    res.sendFile(path.join(__dirname,"views","index.html"));
+// Página principal
+app.get("/", (req, res) => {
+
+    res.sendFile(
+        path.join(__dirname, "views", "index.html")
+    );
 
 });
 
-app.listen(3000,()=>{
 
-    console.log("Servidor ejecutándose en puerto 3000");
+// ===============================
+// MANEJO DE ERRORES
+// ===============================
+
+app.use((req, res) => {
+
+    res.status(404).send(`
+        <h1>Error 404</h1>
+        <p>Página no encontrada</p>
+    `);
+
+});
+
+
+// ===============================
+// INICIAR SERVIDOR
+// ===============================
+
+app.listen(PORT, () => {
+
+    console.log("--------------------------------");
+    console.log("🎬 Evaluacion3 iniciado");
+    console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
+    console.log(`🌎 http://localhost:${PORT}`);
+    console.log("--------------------------------");
 
 });

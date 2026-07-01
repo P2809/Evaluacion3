@@ -1,90 +1,318 @@
-// --- 1. SELECCIÓN DE ELEMENTOS DEL DOM ---
-const contenedor = document.getElementById("contenedorPeliculas");
-const formulario = document.getElementById("formPelicula");
-const URL = "http://localhost:3000/peliculas";
+let peliculas=[];
 
-// --- 2. FUNCIONES ---
+let modal;
 
-// Cargar películas desde el backend
-async function cargarPeliculas() {
-    try {
-        const respuesta = await fetch(URL);
-        if (!respuesta.ok) throw new Error("Error al obtener las películas");
-        
-        const peliculas = await respuesta.json();
-        mostrarPeliculas(peliculas);
-    } catch (error) {
-        console.error("Error en cargarPeliculas:", error);
-    }
-}
 
-// Mostrar películas en el HTML
-function mostrarPeliculas(peliculas) {
-    contenedor.innerHTML = ""; // Limpiamos el contenedor
 
-    peliculas.forEach(pelicula => {
-        contenedor.innerHTML += `
-        <div class="col-lg-4 col-md-6 mb-4">
-            <div class="card shadow h-100">
-                <img src="${pelicula.imagen}" class="card-img-top" alt="${pelicula.titulo}">
-                <div class="card-body">
-                    <h4>${pelicula.titulo}</h4>
-                    <span class="badge bg-primary">${pelicula.genero}</span>
-                    <p class="mt-3"><strong>Director:</strong> ${pelicula.director}</p>
-                    <p><strong>Año:</strong> ${pelicula.anio}</p>
-                    <p>${pelicula.descripcion}</p>
-                </div>
-                <div class="card-footer d-flex justify-content-between">
-                    <button class="btn btn-warning btnEditar" data-id="${pelicula.id}">Editar</button>
-                    <button class="btn btn-danger btnEliminar" data-id="${pelicula.id}">Eliminar</button>
-                </div>
-            </div>
-        </div>
-        `;
-    });
-}
+document.addEventListener("DOMContentLoaded",()=>{
 
-// --- 3. EVENTOS Y EJECUCIÓN INICIAL (SIEMPRE AL FINAL) ---
 
-// Evento para registrar una película
-formulario.addEventListener("submit", async (e) => {
-    e.preventDefault();
+modal=new bootstrap.Modal(
+document.getElementById("modal")
+);
 
-    const nuevaPelicula = {
-        titulo: document.getElementById("titulo").value,
-        genero: document.getElementById("genero").value,
-        director: document.getElementById("director").value,
-        anio: document.getElementById("anio").value, // Ojo con la 'ñ' en tu base de datos
-        imagen: document.getElementById("imagen").value,
-        descripcion: document.getElementById("descripcion").value
-    };
 
-    try {
-        const respuesta = await fetch(URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(nuevaPelicula)
-        });
+cargarPeliculas();
 
-        if (respuesta.ok) {
-            formulario.reset(); // Limpia el formulario solo si se guardó con éxito
-            
-            // Cerrar el modal de Bootstrap de forma segura
-            const modalElement = document.getElementById("modalPelicula");
-            const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
-            modal.hide();
 
-            cargarPeliculas(); // Recargar la lista
-        } else {
-            alert("No se pudo guardar la película. Verifica el servidor.");
-        }
-    } catch (error) {
-        console.error("Error al enviar el formulario:", error);
-        alert("Ocurrió un error de red al intentar conectar con el servidor.");
-    }
 });
 
-// Al cargar el script, ejecutamos la primera consulta
+
+
+
+
+function cargarPeliculas(){
+
+
+fetch("/peliculas")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+
+peliculas=data;
+
+mostrarPeliculas();
+
+contador();
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function mostrarPeliculas(lista=peliculas){
+
+
+let tabla=document.getElementById("tablaPeliculas");
+
+
+tabla.innerHTML="";
+
+
+
+lista.forEach(p=>{
+
+
+tabla.innerHTML+=`
+
+
+<tr>
+
+
+<td>
+
+<img 
+src="${p.imagen}"
+class="img-pelicula">
+
+</td>
+
+
+
+<td>${p.titulo}</td>
+
+
+<td>${p.genero}</td>
+
+
+<td>${p.anio}</td>
+
+
+
+<td>
+
+
+<button 
+class="btn btn-warning btn-sm"
+onclick="editar(${p.id})">
+
+Editar
+
+</button>
+
+
+
+<button
+class="btn btn-danger btn-sm"
+onclick="eliminar(${p.id})">
+
+Eliminar
+
+</button>
+
+
+
+</td>
+
+
+</tr>
+
+
+`;
+
+});
+
+
+}
+
+
+
+
+
+
+function contador(){
+
+
+fetch("/peliculas/contador")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+
+document.getElementById("contador").innerHTML=data.total;
+
+
+});
+
+
+}
+
+
+
+
+
+
+function nuevo(){
+
+
+limpiar();
+
+modal.show();
+
+
+}
+
+
+
+
+
+
+function guardar(){
+
+
+if(!validarFormulario())return;
+
+
+
+let id=document.getElementById("id").value;
+
+
+
+let pelicula={
+
+
+titulo:titulo.value,
+
+genero:genero.value,
+
+anio:anio.value,
+
+descripcion:descripcion.value,
+
+imagen:imagen.value
+
+
+};
+
+
+
+
+
+fetch(
+
+id?"/peliculas/"+id:"/peliculas",
+
+{
+
+
+method:id?"PUT":"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+
+body:JSON.stringify(pelicula)
+
+
+}
+
+)
+
+
+.then(()=>{
+
+
+modal.hide();
+
 cargarPeliculas();
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function editar(id){
+
+
+let p=peliculas.find(x=>x.id==id);
+
+
+window.id.value=p.id;
+
+titulo.value=p.titulo;
+
+genero.value=p.genero;
+
+anio.value=p.anio;
+
+descripcion.value=p.descripcion;
+
+imagen.value=p.imagen;
+
+
+
+modal.show();
+
+
+}
+
+
+
+
+
+
+
+function eliminar(id){
+
+
+if(confirm("Eliminar?")){
+
+
+fetch("/peliculas/"+id,{
+
+method:"DELETE"
+
+})
+
+.then(()=>cargarPeliculas());
+
+
+}
+
+
+
+}
+
+
+
+
+
+
+
+function limpiar(){
+
+
+id.value="";
+
+titulo.value="";
+
+genero.value="";
+
+anio.value="";
+
+descripcion.value="";
+
+imagen.value="";
+
+
+}

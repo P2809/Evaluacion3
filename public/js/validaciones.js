@@ -1,114 +1,133 @@
-const anioActual = new Date().getFullYear();
+// ==================================
+// VALIDACIONES DEL FORMULARIO
+// ==================================
 
-function mostrarError(input, mensaje) {
 
-    input.classList.remove("is-valid");
+function validarFormulario(){
 
-    input.classList.add("is-invalid");
 
-    input.nextElementSibling.textContent = mensaje;
+
+    const titulo = document.getElementById("titulo").value.trim();
+
+    const genero = document.getElementById("genero").value.trim();
+
+    const anio = document.getElementById("anio").value.trim();
+
+    const descripcion = document.getElementById("descripcion").value.trim();
+
+
+
+
+
+    // VALIDAR TITULO
+
+    if(titulo === ""){
+
+
+        mostrarMensaje(
+            "El título es obligatorio"
+        );
+
+
+        return false;
+
+    }
+
+
+
+
+
+    // VALIDAR GENERO
+
+    if(genero === ""){
+
+
+        mostrarMensaje(
+            "El género es obligatorio"
+        );
+
+
+        return false;
+
+    }
+
+
+
+
+
+
+
+    // VALIDAR AÑO
+
+
+    if(anio === "" || isNaN(anio)){
+
+
+        mostrarMensaje(
+            "Ingrese un año válido"
+        );
+
+
+        return false;
+
+    }
+
+
+
+
+
+
+    if(anio < 1900 || anio > new Date().getFullYear()){
+
+
+
+        mostrarMensaje(
+            "Año fuera de rango"
+        );
+
+
+        return false;
+
+    }
+
+
+
+
+
+
+    return true;
+
+
 
 }
 
-function mostrarCorrecto(input) {
 
-    input.classList.remove("is-invalid");
 
-    input.classList.add("is-valid");
 
-    input.nextElementSibling.textContent = "";
 
-}
 
-function validarFormulario() {
 
-    let valido = true;
 
-    const titulo = document.getElementById("titulo");
-    const genero = document.getElementById("genero");
-    const director = document.getElementById("director");
-    const anio = document.getElementById("anio");
-    const imagen = document.getElementById("imagen");
-    const descripcion = document.getElementById("descripcion");
+// ==================================
+// MENSAJE TOAST
+// ==================================
 
-    // Título
-    if (titulo.value.trim().length < 2) {
 
-        mostrarError(titulo, "Ingrese un título válido.");
+function mostrarMensaje(texto){
 
-        valido = false;
 
-    } else {
+    const toast = document.getElementById("toast");
 
-        mostrarCorrecto(titulo);
 
-    }
+    toast.querySelector(".toast-body").innerHTML = texto;
 
-    // Género
-    if (genero.value.trim() == "") {
 
-        mostrarError(genero, "Seleccione un género.");
 
-        valido = false;
+    const mensaje = new bootstrap.Toast(toast);
 
-    } else {
 
-        mostrarCorrecto(genero);
+    mensaje.show();
 
-    }
 
-    // Director
-    if (director.value.trim().length < 3) {
-
-        mostrarError(director, "Nombre demasiado corto.");
-
-        valido = false;
-
-    } else {
-
-        mostrarCorrecto(director);
-
-    }
-
-    // Año
-    if (anio.value < 1900 || anio.value > anioActual) {
-
-        mostrarError(anio, "Año incorrecto.");
-
-        valido = false;
-
-    } else {
-
-        mostrarCorrecto(anio);
-
-    }
-
-    // Imagen
-    if (!imagen.value.startsWith("http")) {
-
-        mostrarError(imagen, "Debe ingresar una URL.");
-
-        valido = false;
-
-    } else {
-
-        mostrarCorrecto(imagen);
-
-    }
-
-    // Descripción
-    if (descripcion.value.trim().length < 10) {
-
-        mostrarError(descripcion, "Debe contener al menos 10 caracteres.");
-
-        valido = false;
-
-    } else {
-
-        mostrarCorrecto(descripcion);
-
-    }
-
-    return valido;
 
 }
