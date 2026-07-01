@@ -1,8 +1,8 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const conexion = require("./database/conexion");
-
 const peliculasRoutes = require("./routes/peliculas");
 
 const app = express();
@@ -11,16 +11,20 @@ app.use(cors());
 
 app.use(express.json());
 
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({extended:true}));
+
+app.use(express.static("public"));
 
 app.use("/peliculas", peliculasRoutes);
 
-app.get("/", (req, res) => {
-    res.send("Servidor Evaluacion3 funcionando correctamente 🚀");
+app.get("/",(req,res)=>{
+
+    res.sendFile(path.join(__dirname,"views","index.html"));
+
 });
 
-const PORT = 3000;
+app.listen(3000,()=>{
 
-app.listen(PORT, () => {
-    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+    console.log("Servidor ejecutándose en puerto 3000");
+
 });
