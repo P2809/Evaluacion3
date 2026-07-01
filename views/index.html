@@ -79,7 +79,8 @@
 
             <button
                 class="btn btn-warning btn-lg mt-3"
-                id="btnNueva">
+                data-bs-toggle="modal"
+                data-bs-target="#modalPelicula">
 
                 Agregar Película
 
@@ -114,6 +115,127 @@
     <div class="container mt-5">
 
         <div class="row" id="contenedorPeliculas">
+
+        </div>
+
+    </div>
+
+    <!-- MODAL -->
+
+    <div class="modal fade" id="modalPelicula" tabindex="-1">
+
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+
+                <div class="modal-header bg-primary text-white">
+
+                    <h4>Registrar Película</h4>
+
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <form id="formPelicula">
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+
+                            <label>Título</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="titulo">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Género</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="genero">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Director</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="director">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Año</label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="anio">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Imagen</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="imagen">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Descripción</label>
+
+                            <textarea
+                                class="form-control"
+                                rows="4"
+                                id="descripcion"></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                            Cancelar
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-success">
+
+                            Guardar
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
 
         </div>
 
